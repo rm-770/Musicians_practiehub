@@ -1,0 +1,106 @@
+﻿{% extends "layout.html" %}
+{% block title %}
+Practice Log
+{% endblock %}
+
+{% block main %}
+<div class="container my-4">
+    <!-- Heading -->
+    <h1 class="mb-2">Add Practice Session</h1>
+    <p class="text-muted mb-4">Track your practice sessions and progress.</p>
+
+    <!-- Practice Session Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form action="/practicelog" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="instrument" class="form-label">Instrument</label>
+                        <select class="form-select" name="instrument" required>
+                            <option value="" disabled selected>Select an instrument</option>
+                            {% for instrument in instruments %}
+                            <option value="{{ instrument }}">{{ instrument }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="duration" class="form-label">Duration (minutes)</label>
+                        <input type="number" class="form-control" name="duration" placeholder="Duration in minutes" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="goal" class="form-label">Goal</label>
+                        <input type="text" class="form-control" name="goal" placeholder="What do you want to achieve?">
+                    </div>
+
+                    <div class="col-12">
+                        <label for="notes" class="form-label">Notes</label>
+                        <textarea class="form-control" name="notes" placeholder="Any additional notes or reflections"></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="date" class="form-label">Practice Date & Time</label>
+                        <input type="datetime-local" class="form-control" name="date" required>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary mt-3">Add Practice Session</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toggle Practice Logs -->
+    <button id="toggleLogs" class="btn btn-outline-secondary mb-3">Show Practice Logs</button>
+
+    <!-- Practice Logs Table -->
+    <div id="logsContainer" style="display:none;">
+        <table class="table table-striped table-hover table-bordered shadow-sm">
+            <caption>Recent Practice Sessions</caption>
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Instrument</th>
+                    <th>Duration</th>
+                    <th>Goal</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for session in sessions %}
+                <tr>
+                    <td>{{ session.timestamp }}</td>
+                    <td>{{ session.instrument }}</td>
+                    <td>{{ session.duration }}</td>
+                    <td>{{ session.goal or '-' }}</td>
+                    <td>{{ session.notes or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <td colspan="3"><strong>Total Sessions:</strong> {{ sessions|length }}</td>
+                    <td colspan="2"><strong>Total Duration:</strong> {{ total_duration }} minutes</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- Toggle script -->
+<script>
+    document.getElementById("toggleLogs").addEventListener("click", function () {
+        let container = document.getElementById("logsContainer");
+        if (container.style.display === "none") {
+            container.style.display = "block";
+            this.textContent = "Hide Practice Logs";
+        } else {
+            container.style.display = "none";
+            this.textContent = "Show Practice Logs";
+        }
+    });
+</script>
+
+{% endblock %}

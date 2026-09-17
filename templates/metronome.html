@@ -1,0 +1,243 @@
+{% extends "layout.html" %}
+{% block title %}
+Metronome
+{% endblock %}
+
+{% block main %}
+<div class="container my-1 text-center">
+    <!-- Heading -->
+    <h1 class="mb-2 fw-bold text-start">Metronome</h1>
+    <p class="text-muted mb-6 text-start">Track your tempo and practice with precision.</p>
+
+
+    <!-- Beat Row -->
+    <div id="beatRow" class="d-flex justify-content-center gap-2 mb-5 mt-5"></div>
+
+    <!-- BPM Controls -->
+    <div class="mb-5">
+        <!-- Slider -->
+        <div class="d-flex justify-content-center mb-4">
+            <input type="range" class="form-range w-50" id="bpmSlider" min="40" max="240" value="120">
+        </div>
+
+        <!-- BPM number input -->
+        <div class="d-flex justify-content-center align-items-baseline">
+            <input type="number" id="bpmInput" min="40" max="240" value="120"
+                   class="fs-1 text-center border-0 bg-transparent w-auto fw-bold"
+                   style="outline:none; -moz-appearance:textfield; -webkit-appearance:none;">
+            <label for="bpmInput" class="form-label mb-0 fs-5 ms-3">BPM</label>
+        </div>
+    </div>
+
+    <!-- Start/Stop + Checkbox -->
+    <div class="d-flex justify-content-center align-items-center gap-4 mb-5">
+        <button id="play" class="btn btn-lg btn-primary">Start</button>
+
+        <div class="form-check d-flex align-items-center mb-0">
+            <input type="checkbox" class="form-check-input me-2" id="accentfirst">
+            <label class="form-check-label fs-6 mb-0" for="accentfirst">Accent first beat</label>
+        </div>
+    </div>
+
+    <!-- Subdivision and Time Signature -->
+    <div class="row justify-content-center">
+        <div class="col-md-4 mb-3">
+            <label for="subdivision" class="form-label fw-semibold">Subdivision</label>
+            <select id="subdivision" class="form-select">
+                <option value="1">Quarter notes</option>
+                <option value="2">Eighth notes</option>
+                <option value="3">Triplets</option>
+                <option value="4">Sixteenth notes</option>
+            </select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="timesig" class="form-label fw-semibold">Time Signature</label>
+            <select id="timesig" class="form-select">
+                <option value="4">4/4</option>
+                <option value="3">3/4</option>
+                <option value="2">2/4</option>
+                <option value="6">6/8</option>
+                <option value="5">5/4</option>
+                <option value="7">7/8</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+
+<!-- Tempo Trainer -->
+<div class="row justify-content-center">
+    <div class="col-md-4 mb-3">
+        <label for="silentBars" class="form-label fw-semibold">Muted Bars</label>
+        <input type="number" id="silentBars" class="form-control text-center" min="0" value="0">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label for="playBars" class="form-label fw-semibold">Play every</label>
+        <div class="input-group">
+            <input type="number" id="playBars" class="form-control text-center" min="1" value="3">
+            <span class="input-group-text">Bars</span>
+        </div>
+    </div>
+</div>
+
+<!-- Add Practice Link -->
+<div id="addpractice" class="text-center mb-4" style="display:none;">
+  <a id="startPractice" class="btn btn-sm btn-success" href="/practicelog" role="button">
+    Start Practice Session
+  </a>
+</div>
+
+
+
+
+<script>
+    let bpmSlider = document.getElementById("bpmSlider");
+    let bpmInput = document.getElementById("bpmInput");
+
+    let click = new Audio('/static/click.mp3');
+    let click2 = new Audio('/static/click2.mp3');
+
+    let timer = null;
+    let isPlaying = false;
+    let bpm = 120;
+    let subdivision = 1;
+    let beat = 1;
+    let bar = 1;
+    let beatsPerBar = 4;
+    let silentBars = 0;
+    let playBars = 4;
+    let subStep = 0;
+
+    // --- Helpers ---
+    function playAudio(audio) {
+        const clone = audio.cloneNode(); // Avoid stutter
+        clone.play();
+    }
+
+    function highlightBeat(currentBeat) {
+        const circles = document.querySelectorAll(".beatCircle");
+        circles.forEach((c, i) => {
+            c.style.background = i + 1 === currentBeat ? "blue" : "gray";
+        });
+    }
+
+    function createBeatRow() {
+        const container = document.getElementById("beatRow");
+        container.innerHTML = "";
+        for (let i = 1; i <= beatsPerBar; i++) {
+            const circle = document.createElement("div");
+            circle.className = "beatCircle d-flex align-items-center justify-content-center text-white fw-bold";
+            circle.style.width = "35px";
+            circle.style.height = "35px";
+            circle.style.borderRadius = "50%";
+            circle.style.background = "gray";
+            container.appendChild(circle);
+        }
+    }
+
+    // --- Main Metronome Loop ---
+    function playClick() {
+        let interval = 1000 * (60 / bpm) / subdivision;
+        timer = setTimeout(playClick, interval);
+
+        if (bar <= playBars) {
+            const accentfirst = document.getElementById('accentfirst');
+            const isFirstBeat = Number(beat) === 1;
+            if (isFirstBeat && accentfirst?.checked) playAudio(click2);
+            else playAudio(click);
+
+            highlightBeat(beat);
+        }
+
+        subStep++;
+        if (subStep >= subdivision) {
+            subStep = 0;
+            beat++;
+            if (beat > beatsPerBar) {
+                beat = 1;
+                bar++;
+            }
+        }
+
+        if (bar > playBars + silentBars) {
+            bar = 1;
+        }
+    }
+
+    // --- Event Listeners ---
+    document.getElementById("subdivision").addEventListener("change", function () {
+        subdivision = parseInt(this.value);
+    });
+
+    document.getElementById("timesig").addEventListener("change", function () {
+        beatsPerBar = parseInt(this.value);
+        beat = 1;
+        bar = 1;
+        createBeatRow();
+    });
+
+    document.getElementById("silentBars").addEventListener("input", function () {
+        const v = parseInt(this.value, 10);
+        silentBars = Number.isFinite(v) ? v : 0;
+    });
+
+    document.getElementById("playBars").addEventListener("input", function () {
+        const v = parseInt(this.value, 10);
+        playBars = Number.isFinite(v) ? v : 1;
+    });
+
+    bpmSlider.addEventListener("input", function () {
+        bpm = parseInt(bpmSlider.value);
+        bpmInput.value = bpmSlider.value;
+    });
+
+    bpmInput.addEventListener("change", function () {
+        let value = parseInt(bpmInput.value);
+        if (isNaN(value) || value < 40 || value > 240) bpmInput.value = bpm;
+        else {
+            bpmSlider.value = value;
+            bpm = value;
+        }
+    });
+
+    document.getElementById("play").addEventListener("click", function () {
+        const addPracticeEl = document.getElementById("addpractice");
+
+        if (!isPlaying) {
+            // Start metronome
+            isPlaying = true;
+            beat = 1;
+            bar = 1;
+            subStep = 0;
+            createBeatRow();
+            playClick();
+
+            // Update button text + color
+            this.textContent = "Stop";
+            this.classList.remove("btn-primary");
+            this.classList.add("btn-danger");
+
+            // Show CTA
+            addPracticeEl.style.display = "block";
+        } else {
+            // Stop metronome
+            clearTimeout(timer);
+            isPlaying = false;
+
+            // Update button text + color
+            this.textContent = "Start";
+            this.classList.remove("btn-danger");
+            this.classList.add("btn-primary");
+
+            // Hide CTA
+            addPracticeEl.style.display = "none";
+        }
+    });
+
+
+
+    // Initialize row on load
+    createBeatRow();
+</script>
+
+{% endblock %}

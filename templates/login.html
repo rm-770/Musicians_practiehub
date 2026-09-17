@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Log In
+{% endblock %}
+
+{% block main %}
+<div class="d-flex flex-column align-items-center justify-content-center min-vh-70">
+    <main class="form-signin w-100 m-auto max-w-330">
+        <form action="/login" method="post">
+            <h1 class="h3 mb-3 fw-normal text-center">Please log in</h1>
+
+            <div class="form-floating mb-3">
+                <input name="username" type="text" class="form-control" id="floatingInput" placeholder="Username" required autocomplete="off">
+                <label for="floatingInput">Username</label>
+            </div>
+            <div class="form-floating mb-3">
+                <input name="password" type="password" class="form-control" id="floatingPassword" placeholder="Password" required>
+                <label for="floatingPassword">Password</label>
+            </div>
+            <button class="btn btn-primary w-100 py-2" type="submit">Log In</button>
+        </form>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+.error-code {
+    font-size: 3em;
+    margin-bottom: 20px;
+    color: #f94c57;
+    text-shadow: 2px 2px #000;
+}
+
+.message {
+    font-size: 1.5em;
+    margin-bottom: 40px;
+}
+html, body {
+    height: 100%;
+}
+
+.form-signin {
+    max-width: 330px;
+    padding: 15px;
+}
+
+.form-signin .form-floating:focus-within {
+    z-index: 2;
+}
+
+.d-flex.flex-column {
+    min-height: 100vh;
+}
+
+.min-vh-70 {
+    min-height: 70vh;
+}
+
+.max-w-330 {
+    max-width: 330px;
+}
+
+.red {
+    color: #dc3545;
+}
+
+:root {
+    --primary: #6c5ce7; /* violet */
+    --accent: #fd79a8; /* pink */
+    --success: #00b894; /* teal */
+    --light-bg: #f9f9fb; /* very light gray */
+    --dark-text: #2d3436; /* deep gray */
+}
+
+body {
+    background-color: var(--light-bg);
+    color: var(--dark-text);
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* Override Bootstrap button colors */
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+    .btn-primary:hover {
+        background-color: #5a4de1;
+        border-color: #5a4de1;
+    }
+
+.btn-danger {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+    .btn-danger:hover {
+        background-color: #e6679a;
+        border-color: #e6679a;
+    }
+
+.card {
+    border: none;
+    background: white;
+    border-radius: 15px;
+}
+
+/* Buttons */
+.btn {
+    transition: all 0.2s ease;
+}
+
+    .btn:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+/* Cards */
+.card {
+    transition: all 0.25s ease;
+}
+
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    }
+
+/* Links */
+a {
+    position: relative;
+    text-decoration: none;
+    color: var(--primary);
+    transition: color 0.2s ease;
+}
+
+    a::after {
+        content: "";
+        position: absolute;
+        width: 0%;
+        height: 2px;
+        bottom: 0;
+        left: 0;
+        background-color: var(--accent);
+        transition: width 0.3s ease;
+    }
+
+    a:hover::after {
+        width: 100%;
+    }
+
+.hub-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.6rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.hub-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.hub-logo-badge {
+    background: var(--primary);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    transition: background 0.3s ease;
+}
+
+.hub-badge:hover .hub-logo-badge {
+    background: var(--accent);
+}
+
+

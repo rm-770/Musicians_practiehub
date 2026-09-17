@@ -1,0 +1,91 @@
+﻿{% extends "layout.html" %}
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block main %}
+<div class="container py-4">
+
+    <!-- Greeting -->
+    <div class="mb-4 text-center">
+        <h2 class="fw-bold">Welcome back, {{ username }}!</h2>
+        <p class="text-muted">Here’s a quick look at your practice progress.</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row mb-4">
+        <!-- Streak -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm rounded-3 h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">🔥 Current Streak</h5>
+                    <p class="display-6 fw-bold text-success">{{ current_streak }}</p>
+                    <p class="mb-0">days in a row</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Summary -->
+        <div class="col-md-8 mb-3">
+            <div class="card shadow-sm rounded-3 h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">📊 Weekly Summary</h5>
+                    <p class="mb-1">Total Duration: <strong>{{ total_duration }}</strong> minutes</p>
+                    <p class="mb-0">Total Sessions: <strong>{{ total_sessions }}</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Practice Calendar -->
+    <div class="card shadow-sm rounded-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="{{ url_for('index', month=prev_month, year=prev_year) }}" class="btn btn-sm btn-outline-secondary">← Previous</a>
+                <h4 class="fw-semibold mb-0">Practice Calendar: {{ month }}/{{ year }}</h4>
+                <a href="{{ url_for('index', month=next_month, year=next_year) }}" class="btn btn-sm btn-outline-secondary">Next →</a>
+            </div>
+
+            <!-- Make table responsive -->
+            <div class="table-responsive">
+                <table class="table table-bordered text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mon</th>
+                            <th>Tue</th>
+                            <th>Wed</th>
+                            <th>Thu</th>
+                            <th>Fri</th>
+                            <th>Sat</th>
+                            <th>Sun</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for week in month_days %}
+                        <tr>
+                            {% for day in week %}
+                            {% if day != 0 %}
+                            {% set current_date = date(year, month, day) %}
+                            {% if current_date in practice_by_day %}
+                            <td class="bg-success bg-opacity-25 fw-semibold">
+                                {{ day }}<br>
+                                <small class="text-muted">{{ practice_by_day[current_date]['instruments'] | join(', ') }}</small><br>
+                                <span class="badge bg-success">{{ practice_by_day[current_date]['duration'] }} min</span>
+                            </td>
+                            {% else %}
+                            <td>{{ day }}</td>
+                            {% endif %}
+                            {% else %}
+                            <td></td>
+                            {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

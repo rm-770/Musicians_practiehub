@@ -1,0 +1,13 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}
+Apology
+{% endblock %}
+
+{% block main %}
+<div class="d-flex flex-column align-items-center min-vh-70">
+    <div class="error-code">ERROR {{ top }}</div>
+    <p class="message">{{ bottom }}</p>
+    <a href="/" class="btn btn-danger mt-3">Back to Home</a>
+</div>
+{% endblock %}

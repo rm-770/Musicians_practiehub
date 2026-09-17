@@ -1,0 +1,170 @@
+<!-- Parts of this code were generated with ChatGPT; I have studied and modified the logic. -->
+{% extends "layout.html" %}
+{% block title %}
+Tuner
+{% endblock %}
+
+{% block main %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg rounded-4 p-4 text-center">
+                <h2 class="fw-bold mb-3">Tuner</h2>
+                <p class="text-muted mb-4">Tune your instrument with precision.</p>
+
+                <!-- Start/Stop Button -->
+                <button id="toggleBtn" class="btn btn-primary mb-4">Start Tuner</button>
+
+                <!-- Note + Frequency -->
+                <div id="noteDisplay" class="display-3 fw-bold">-</div>
+                <div id="frequencyDisplay" class="fs-4 text-muted">0 Hz</div>
+                <div id="tuningIndicator" class="fs-5 text-secondary mt-2">-</div>
+
+                <!-- Visual Bar -->
+                <div class="position-relative mx-auto mt-4" style="width: 100%; max-width: 350px; height: 20px; background: #e9ecef; border-radius: 10px;">
+                    <div id="tuneBar" class="position-absolute"
+                         style="height: 100%; width: 10px; background: red; left: 50%; transform: translateX(-50%); border-radius: 5px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const toggleBtn = document.getElementById("toggleBtn");
+    const noteEl = document.getElementById("noteDisplay");
+    const freqEl = document.getElementById("frequencyDisplay");
+    const statusEl = document.getElementById("tuningIndicator");
+    const tuneBar = document.getElementById("tuneBar");
+
+    const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+    let audioCtx = null;
+    let analyser = null;
+    let source = null;
+    let buffer = null;
+    let animationId = null;
+    let stream = null;
+    let running = false;
+
+    function freqToNote(freq) {
+        const A4 = 440;
+        const semitone = 69 + 12 * Math.log2(freq / A4);
+        const noteIndex = Math.round(semitone);
+        const noteName = NOTES[(noteIndex + 12) % 12];
+        const octave = Math.floor(noteIndex / 12) - 1;
+        const exactFreq = A4 * Math.pow(2, (noteIndex - 69) / 12);
+        return { name: noteName, octave, exactFreq };
+    }
+
+    function autoCorrelate(buf, sampleRate) {
+        let SIZE = buf.length;
+        let rms = 0;
+        for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+        rms = Math.sqrt(rms / SIZE);
+        if (rms < 0.01) return -1;
+
+        let r1 = 0, r2 = SIZE - 1, thres = 0.2;
+        for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+        for (let i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+
+        buf = buf.slice(r1, r2);
+        SIZE = buf.length;
+        let c = new Array(SIZE).fill(0);
+        for (let i = 0; i < SIZE; i++)
+            for (let j = 0; j < SIZE - i; j++)
+                c[i] += buf[j] * buf[j + i];
+
+        let d = 0; while (c[d] > c[d + 1]) d++;
+        let maxval = -1, maxpos = -1;
+        for (let i = d; i < SIZE; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+        let T0 = maxpos;
+        return sampleRate / T0;
+    }
+
+    async function startTuner() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            source = audioCtx.createMediaStreamSource(stream);
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 2048;
+            source.connect(analyser);
+            buffer = new Float32Array(analyser.fftSize);
+            running = true;
+            toggleBtn.textContent = "Stop Tuner";
+            update();
+        } catch (err) {
+            statusEl.textContent = "Mic access denied!";
+            console.error(err);
+        }
+    }
+
+    function stopTuner() {
+        if (animationId) cancelAnimationFrame(animationId);
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        if (audioCtx) {
+            audioCtx.close();
+            audioCtx = null;
+        }
+        noteEl.textContent = "-";
+        freqEl.textContent = "0 Hz";
+        statusEl.textContent = "-";
+        tuneBar.style.left = "50%";
+        tuneBar.style.background = "red";
+        running = false;
+        toggleBtn.textContent = "Start Tuner";
+    }
+
+    function update() {
+        if (!running) return;
+        analyser.getFloatTimeDomainData(buffer);
+        const freq = autoCorrelate(buffer, audioCtx.sampleRate);
+        if (freq != -1) {
+            const note = freqToNote(freq);
+            freqEl.textContent = freq.toFixed(2) + " Hz";
+            noteEl.textContent = note.name + note.octave;
+            statusEl.textContent = "Detected";
+
+            const diff = freq - note.exactFreq;
+            const maxDiff = 5;
+            let percent = Math.max(-1, Math.min(1, diff / maxDiff));
+            tuneBar.style.left = `${50 + percent * 50}%`;
+            if (Math.abs(diff) < 1) {
+                tuneBar.style.background = "green";
+            } else if (diff > 0) {
+                tuneBar.style.background = "red";
+            } else {
+                tuneBar.style.background = "yellow";
+            }
+
+        } else {
+            statusEl.textContent = "Listening...";
+        }
+        animationId = requestAnimationFrame(update);
+    }
+
+    toggleBtn.addEventListener("click", function() {
+        if (!running) {
+            startTuner();
+            // Update button text + color
+            this.textContent = "Stop";
+            this.classList.remove("btn-primary");
+            this.classList.add("btn-danger");
+        }
+        else {
+            stopTuner();
+            // Update button text + color
+            this.textContent = "Start";
+            this.classList.remove("btn-danger");
+            this.classList.add("btn-primary");
+        }
+    });
+</script>
+
+{% endblock %}
