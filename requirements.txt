@@ -2,5 +2,4 @@ flask
 flask-session
 pytz
 requests
-sqlite3
 

@@ -1,5 +1,5 @@
 # Musician’s Practice Hub
-#### Video Demo:  <URL HERE>
+#### Video Demo:  <https://youtu.be/rjkjOSDsRfs>
 #### Description:
 Musician’s Practice Hub is a web application that gathers all musicians' practice needs in one place.  
 It features a metronome, tuner, a practice log, and a dashboard for tracking progress.  
@@ -18,6 +18,63 @@ The website includes:
 - A tuner that supports various instruments and allows for custom tuning.  
 - A practice log to record practice sessions with the date, duration, instrument, etc. It can be used to set goals and track progress over time.  
 
+### Screenshots
+
+**Dashboard**
+
+![Dashboard](screenshots/dashboard.png)
+
+**Metronome**
+
+![Metronome](screenshots/metronome.png)
+
+**Tuner**
+
+![Tuner](screenshots/tuner.png)
+
+**Practice Log**
+
+![Practice Log](screenshots/practicelog.png)
+### How to Run
+To run the project locally, first clone the repository and navigate to the project folder:
+
+```bash
+git clone YOUR_REPOSITORY_URL
+cd StudyWorkspace
+```
+
+Create and activate a virtual environment:
+
+**Windows:**
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+**macOS/Linux:**
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+Install the required packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the application:
+
+```bash
+python app.py
+```
+
+Open the following address in your browser:
+
+```text
+http://127.0.0.1:5000
+```
+
 ### Files
 - **app.py** — This is the main Flask application file. It serves as the entry point for the webpage. It sets up the Flask app, configures the session handling, ensures pages aren’t cached so users always see updated data, and contains the routes for all the webpages.  
   - `/` — the dashboard, which displays the logged-in user’s streak, weekly statistics, and calendar of practice sessions.  
@@ -26,17 +83,22 @@ The website includes:
   - `/metronome` and `/tuner` — render the respective tools’ pages.  
   - `/practicelog` — allows users to add new practice sessions (with instrument, duration, date, notes, and goals) and view their history. The data is added to a database after proper error checking for later use.  
 
-- **database.db** — SQLite database file for storing user data and practice logs. Contains two tables:  
+- **practicehub.db** — SQLite database file for storing user data and practice logs. Contains two tables:  
   - `users` — stores user information including username and hashed password.  
   - `practice_log` — records practice sessions with fields for user ID, date, duration, instrument, notes, and goals.  
 
-- **register.html** — Defines the user registration page. Checks for existing usernames and ensures password confirmation matches.  
-- **login.html** — Defines the user login page. Checks the username and if the password hash matches the stored hash for authentication.  
-- **index.html** — Defines the main entry page with navigation. Displays statistics for this week along with a streak counter. It also shows a calendar view of practice sessions highlighting the instruments practiced and for how many minutes.  
-- **metronome.html** — Defines the metronome page. Lets users set tempo, time signature, and subdivisions. Includes a tempo trainer that mutes selected bars. JavaScript handles beat interval calculation and generates the click sounds.  
-- **tuner.html** — Defines the tuner page. Uses the Web Audio API to access the microphone and analyze audio input. It analyzes the audio using autocorrelation to determine the frequency and maps it to the closest musical note. It displays the detected note and has a bar that shows how flat or sharp it is.  
-- **practice_log.html** — Defines the practice log page for recording sessions. Has a form for entering instrument, date, duration, and optionally notes and goals. It has a button that displays a history of past sessions in a table format.  
-- **styles.css** — Main stylesheet for consistent UI.  
+- **templates/** — Contains the HTML files used for the website:  
+  - **register.html** — Defines the user registration page. Checks for existing usernames and ensures password confirmation matches.  
+  - **login.html** — Defines the user login page. Checks the username and if the password hash matches the stored hash for authentication.  
+  - **index.html** — Defines the main entry page with navigation. Displays statistics for this week along with a streak counter. It also shows a calendar view of practice sessions highlighting the instruments practiced and for how many minutes.  
+  - **metronome.html** — Defines the metronome page. Lets users set tempo, time signature, and subdivisions. Includes a tempo trainer that mutes selected bars. JavaScript handles beat interval calculation and generates the click sounds.  
+  - **tuner.html** — Defines the tuner page. Uses the Web Audio API to access the microphone and analyze audio input. It analyzes the audio using autocorrelation to determine the frequency and maps it to the closest musical note. It displays the detected note and has a bar that shows how flat or sharp it is.  
+  - **practicelog.html** — Defines the practice log page for recording sessions. Has a form for entering instrument, date, duration, and optionally notes and goals. It has a button that displays a history of past sessions in a table format.  
+  - **layout.html** — Defines the shared page layout.  
+  - **apology.html** — Defines the error message page.  
+
+- **static/** — Contains the static files used by the website, including the CSS stylesheet and JavaScript files.  
+
 - **helpers.py** — Defines utility functions for database operations and user authentication. Functions include:  
   - `login_required` — Decorator to ensure routes are only accessible to logged-in users.  
   - `apology` — Renders an error message template with a given message and HTTP status code.  
@@ -68,4 +130,3 @@ This deepened my understanding of digital signal processing and learned how comp
 ### Acknowledgements
 Parts of this project were developed with the help of AI for debugging, syntax, and help with certain tricky functions.  
 All final implementation decisions and code is my own.
-
